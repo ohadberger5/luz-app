@@ -1,5 +1,5 @@
 // Network-first: always try to fetch the latest version, fall back to cache only when offline.
-const CACHE = 'luz-v1';
+const CACHE = 'luz-v2';
 const SHELL = ['./', 'index.html', 'schedule.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', e => {
