@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>לו״ז קורס השלמה לקצונה</title>
+<meta name="description" content="לוח הזמנים היומי של הפלוגה, מתעדכן אוטומטית">
+<meta name="theme-color" content="#33411e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="לו״ז">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: פקודת יום צבאית – ברורה, חדה, קריאה בטלפון בשש בבוקר
+   IDEA: לוח מודעות של הפלוגה / דף לו״ז מודפס על קרש
+   PICTURE: פס יום מ־05:00 עד הלילה, עם בלוקים של הפעילויות וקו "עכשיו"
+   COLOUR+TYPE: ירוק זית עמוק, חול, אדום אות; Heebo 800 לכותרות ושעות
+   LAYOUT: רצועת כותרת זית, טאבים של ימים, רשימה עם שעות תלויות, מסר המ"פ בסוף */
+:root{color-scheme:light dark;--bg:light-dark(#f1ece0,#12150d);--card:light-dark(#fffdf6,#1b2014);--ink:light-dark(#1b2013,#ece6d6);--mute:light-dark(#686657,#a3a191);--line:light-dark(#dcd3bd,#30362a);--olive:light-dark(#33411e,#243015);--sand:#ece2c6;--red:light-dark(#b8341c,#ff7d5e);--redbg:light-dark(#f8e3da,#3a1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:var(--olive);color:var(--sand);padding:28px 0 22px}
+.unit{margin:0;font-size:14px;opacity:.8}
+h1{margin:2px 0 0;font-size:clamp(32px,8vw,48px);line-height:1.05;font-weight:800;text-wrap:balance}
+.date{margin:4px 0 18px;font-size:17px;font-variant-numeric:tabular-nums}
+.date b{background:var(--sand);color:#33411e;border-radius:4px;padding:1px 8px;margin-inline-start:8px;font-size:14px}
+.strip{position:relative;height:58px;border-radius:8px;background:rgba(236,226,198,.12);overflow:hidden}
+.blk{position:absolute;top:8px;height:28px;background:var(--sand);border-radius:3px;opacity:.92;border-inline-start:1px solid #33411e}
+.blk.s{top:40px;height:8px;opacity:.5}
+.blk.cur{background:#ff7d5e;opacity:1}
+.tick{position:absolute;bottom:0;font-size:11px;transform:translateX(50%);opacity:.75;font-variant-numeric:tabular-nums}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:#ff7d5e}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-top:14px;padding-bottom:4px}
+.tab{flex:none;font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ol{list-style:none;margin:14px 0 0;padding:0}
+.row{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;text-align:right}
+.t b{display:block;font-size:24px;font-weight:800;line-height:1.1}
+.t span{font-size:14px;color:var(--mute)}
+.ti{margin:0;font-size:18px;font-weight:700;line-height:1.3}
+.no{margin:2px 0 0;color:var(--mute);font-size:15px}
+.tag{font-style:normal;font-size:12px;font-weight:500;border:1px solid var(--mute);color:var(--mute);border-radius:4px;padding:0 6px;margin-inline-start:8px;vertical-align:2px}
+.row.m{padding:7px 4px}.row.m .t b{font-size:16px;font-weight:700;color:var(--mute)}.row.m .ti{font-size:15px;font-weight:500;color:var(--mute)}
+.row.now{background:var(--redbg);border-radius:8px;border-bottom-color:transparent}
+.row.now .ti::after{content:"עכשיו";font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 7px;margin-inline-start:8px;vertical-align:2px}
+.msg{margin:26px 0 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+.msg p{margin:0;white-space:pre-line;font-size:17px}
+.msg .sig{margin-top:8px;font-size:14px;color:var(--mute)}
+.rem{margin:12px 0 0;background:var(--redbg);color:var(--ink);border-radius:10px;padding:14px 18px;font-weight:700}
+.rem small{display:block;color:var(--red);font-size:13px;font-weight:700}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.foot{height:110px}
+.fab{position:fixed;inset-inline-start:16px;bottom:16px;font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;min-height:48px;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--olive);color:var(--sand);padding:10px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .st{flex:1;font-size:14px}
+.btn{font:inherit;font-size:15px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+.btn.p{background:var(--sand);color:#33411e;border-color:var(--sand)}
+.btn.d{color:var(--red)}
+.btn:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ed{margin-top:14px}
+.ed label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.ed input,.ed textarea{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ed textarea{min-height:84px;resize:vertical}
+.er{display:grid;grid-template-columns:96px 96px 1fr 44px;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.er input[type=time]{direction:ltr;padding:9px 4px}
+.er .n{grid-column:1 / -1}
+.er .x{border:0;background:none;color:var(--red);font-size:22px;cursor:pointer;min-height:44px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:600px){.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.row{grid-template-columns:66px 1fr}.t b{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{padding-top:calc(28px + env(safe-area-inset-top))}
+.next{margin-top:16px;background:var(--sand);color:#1b2013;border-radius:10px;padding:14px 16px;display:grid;gap:2px}
+.next p{margin:0}.next .nl{font-size:13px;font-weight:700;color:#b8341c}
+.next .nt{font-size:clamp(20px,5.5vw,26px);font-weight:800;line-height:1.2}
+.next .nw{font-size:16px;font-variant-numeric:tabular-nums}.next .nw b{font-size:20px;font-weight:800;margin-inline-end:6px}
+.next .nn{font-size:14px;color:#55533f}.next .nc{margin-top:8px;padding-top:8px;border-top:1px solid rgba(27,32,19,.18);font-size:14px;color:#55533f}
+.upd{margin:-10px 0 16px;font-size:13px;opacity:.75}
+.off{display:inline-block;background:#ff7d5e;color:#1b2013;border-radius:4px;padding:0 6px;margin-inline-start:6px;font-weight:700;opacity:1}
+.staff{display:block;margin:30px auto 0;font:inherit;font-size:14px;color:var(--mute);background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer}
+.panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{margin:0 0 6px;font-size:20px}
+.panel p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.panel input{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);direction:ltr}
+.bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.fab{bottom:calc(16px + env(safe-area-inset-bottom))}
+</style></head><body>
+<div id="app"><header class="top"><div class="wrap"><p class="unit">קורס השלמה לקצונה</p><h1>לו״ז</h1><p class="date">טוען…</p></div></header></div>
+<script>{
+const app=document.getElementById('app');
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const fmtM=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const parseD=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayISO=()=>isoOf(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const lab=s=>{const d=parseD(s);if(isNaN(d))return{wd:'יום',short:''};return{wd:'יום '+DAYS[d.getDay()],short:pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)}};
+const isMuster=it=>/^\s*התייצבות/.test(it.title||'');
+const isStaff=it=>/סגל/.test(it.title||'');
+const sortItems=a=>a.sort((x,y)=>(toMin(x.start)??9999)-(toMin(y.start)??9999));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+
+// GitHub repo: taken from the Pages address (owner.github.io/repo/), with a fallback
+const host=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'ohadberger5';
+const seg=location.pathname.split('/').filter(Boolean)[0];
+const REPO={owner:host,repo:(location.hostname.endsWith('.github.io')&&seg&&!/\.html?$/.test(seg))?seg:'luz-app',path:'schedule.json',branch:'main'};
+const API='https://api.github.com/repos/'+REPO.owner+'/'+REPO.repo+'/contents/'+REPO.path;
+
+function norm(d){if(!d||typeof d!=='object')d={};if(!Array.isArray(d.days))d.days=[];d.unit=d.unit||'';
+  d.days.sort((a,b)=>a.date<b.date?-1:1);d.days.forEach(x=>{if(!Array.isArray(x.items))x.items=[];sortItems(x.items)});return d}
+
+let DATA=null,editing=false,draft=null,base='',saving=false,status='',delArm=false,sel='',offline=false,pend=null,login=false;
+let token=lsGet('luz-token')||'';
+
+function pickDay(){if(!DATA)return'';const ds=DATA.days.map(d=>d.date),t=todayISO();if(ds.includes(t))return t;const past=ds.filter(d=>d<=t);return past.length?past[past.length-1]:(ds[0]||'')}
+const src=()=>editing?draft:DATA;
+const curDay=()=>{const s=src();return s.days.find(d=>d.date===sel)||s.days[0]};
+
+async function load(first){
+  if(editing||saving)return;
+  try{
+    const r=await fetch('schedule.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const j=norm(await r.json()),js=JSON.stringify(j);offline=false;
+    if(pend&&Date.now()<pend.until&&js!==pend.json){render();return} // Pages still serving the old file
+    pend=null;const changed=!DATA||js!==JSON.stringify(DATA);DATA=j;lsSet('luz-data',js);
+    if(first||!DATA.days.some(d=>d.date===sel))sel=pickDay();
+    if(changed||first)render();
+  }catch(e){
+    offline=true;
+    if(!DATA){const c=lsGet('luz-data');if(c){try{DATA=norm(JSON.parse(c))}catch(_){}}if(DATA)sel=pickDay()}
+    render();
+  }
+}
+
+function curIndex(items){
+  const n=nowMin();let idx=-1;
+  items.forEach((it,i)=>{const s=toMin(it.start);if(s==null||isMuster(it)||isStaff(it))return;
+    let e=toMin(it.end);if(e==null){const nx=items.slice(i+1).find(x=>toMin(x.start)>s&&!isStaff(x));e=nx?toMin(nx.start):s+30}
+    if(n>=s&&n<e)idx=i});
+  return idx}
+
+function strip(items,today,cur){
+  const st=items.map(i=>toMin(i.start)).filter(v=>v!=null);if(!st.length)return'';
+  const en=items.map(i=>toMin(i.end)).filter(v=>v!=null);
+  const lo=Math.floor(Math.min(...st)/60)*60,hi=Math.ceil(Math.max(...st,...en)/60)*60,span=Math.max(hi-lo,60);
+  const pos=m=>((m-lo)/span*100).toFixed(2)+'%';
+  let h='';
+  items.forEach((it,i)=>{const s=toMin(it.start),e=toMin(it.end);if(s==null||e==null||e<=s)return;
+    h+='<div class="blk'+(isStaff(it)?' s':'')+(i===cur?' cur':'')+'" style="right:'+pos(s)+';width:'+((e-s)/span*100).toFixed(2)+'%"></div>'});
+  const step=span>600?180:120;
+  for(let m=Math.ceil(lo/step)*step+(lo%step?0:step);m<hi;m+=step)h+='<span class="tick" style="right:'+pos(m)+'">'+fmtM(m)+'</span>';
+  if(today){const n=nowMin();if(n>=lo&&n<=hi)h+='<div class="nowline" style="right:'+pos(n)+'"></div>'}
+  return '<div class="strip" aria-hidden="true">'+h+'</div>'}
+
+const dur=d=>{if(d<60)return d+' דק׳';const h=Math.floor(d/60),m=d%60;return (h===1?'שעה':h===2?'שעתיים':h+' שעות')+(m?' ו־'+m+' דק׳':'')};
+function nextCard(day,cur){
+  const n=nowMin(),all=(day.items||[]).filter(i=>!isStaff(i)&&toMin(i.start)!=null);
+  let nx=all.find(i=>toMin(i.start)>n),lbl='הבא בתור',when='';
+  if(nx){when='בעוד '+dur(toMin(nx.start)-n)}
+  else{const d=parseD(day.date);d.setDate(d.getDate()+1);const nd=DATA.days.find(x=>x.date===isoOf(d));nx=nd&&(nd.items||[]).find(i=>!isStaff(i)&&toMin(i.start)!=null);
+    if(!nx)return '<div class="next"><p class="nl">סיימנו להיום</p><p class="nt">לילה טוב</p></div>';lbl='מחר בבוקר'}
+  const c=cur>=0?(day.items||[])[cur]:null;
+  return '<div class="next" role="status"><p class="nl">'+lbl+'</p><p class="nt">'+esc(nx.title)+'</p><p class="nw"><b>'+esc(nx.start)+'</b>'+esc(when)+'</p>'+(nx.note?'<p class="nn">'+esc(nx.note)+'</p>':'')+(c&&c!==nx?'<p class="nc">עכשיו: '+esc(c.title)+(c.end?' (עד '+esc(c.end)+')':'')+'</p>':'')+'</div>'}
+
+function updLine(s){
+  let t='';if(s.updated){const d=new Date(s.updated);if(!isNaN(d))t='עודכן '+(isoOf(d)===todayISO()?'היום':'ב־'+pad(d.getDate())+'.'+pad(d.getMonth()+1))+' ב־'+pad(d.getHours())+':'+pad(d.getMinutes())}
+  if(!t&&!offline)return'';
+  return '<p class="upd">'+esc(t)+(offline?'<span class="off">אין חיבור – מוצג עדכון אחרון</span>':'')+'</p>'}
+
+function render(){
+  if(!DATA){app.innerHTML='<header class="top"><div class="wrap"><p class="unit">קורס השלמה לקצונה</p><h1>לו״ז</h1><p class="date">'+(offline?'אין חיבור לאינטרנט. נסו שוב בעוד רגע.':'טוען…')+'</p></div></header>';return}
+  const s=src(),day=curDay();
+  if(!day){app.innerHTML='<header class="top"><div class="wrap"><p class="unit">'+esc(s.unit)+'</p><h1>לו״ז</h1></div></header><main class="wrap"><p class="empty">עדיין אין ימים בלו״ז.</p>'+(editing?'<div class="acts"><button class="btn" data-act="addday">+ הוסף יום</button></div>':'')+staffArea()+'</main><div class="foot"></div>'+controls();return}
+  const L=lab(day.date),today=day.date===todayISO(),items=day.items||[];
+  const cur=today&&!editing?curIndex(items):-1;
+  let h='<header class="top"><div class="wrap"><p class="unit">'+esc(s.unit)+'</p><h1>לו״ז '+esc(L.wd)+'</h1><p class="date">'+esc(L.short)+(today?'<b>היום</b>':'')+'</p>'+(editing?'':updLine(s))+strip(items,today,cur)+(today&&!editing?nextCard(day,cur):'')+'</div></header>';
+  if(s.days.length>1||editing){h+='<nav class="tabs wrap" aria-label="ימים">'+s.days.map(d=>{const l=lab(d.date);return '<button class="tab" data-day="'+esc(d.date)+'" aria-current="'+(d.date===day.date)+'">'+esc(l.wd.replace('יום ',''))+' '+esc(l.short.slice(0,5))+'</button>'}).join('')+'</nav>'}
+  h+='<main class="wrap">'+(editing?editor(s,day):view(day,cur))+staffArea()+'</main><div class="foot"></div>'+controls();
+  const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
+  if(cur>=0&&!render.scrolled){render.scrolled=1;const r=app.querySelector('.row.now');r&&r.scrollIntoView({block:'center'})}
+}
+
+function view(day,cur){
+  const items=day.items||[];
+  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isMuster(it)?' m':'')+(i===cur?' now':'')+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
+  if(day.message)h+='<section class="msg"><p>'+esc(day.message)+'</p><p class="sig">המ״פ</p></section>';
+  if(day.reminder)h+='<p class="rem"><small>תזכורת</small>'+esc(day.reminder)+'</p>';
+  return h}
+
+function staffArea(){
+  if(editing)return '<div class="panel"><p>מחובר כסגל לעריכה.</p><button class="btn d" data-act="logout">ניתוק המכשיר הזה מעריכה</button></div>';
+  if(token)return'';
+  if(!login)return '<button class="staff" data-act="login">כניסת סגל לעריכה</button>';
+  return '<div class="panel"><h2>כניסת סגל</h2><p>הדביקו את מפתח העריכה (GitHub token) שקיבלתם מהמ״פ. הוא נשמר רק בטלפון הזה.</p><label for="tok" class="sr">מפתח עריכה</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"><div class="acts"><button class="btn p" data-act="savetok">כניסה</button><button class="btn" data-act="cancellogin">ביטול</button></div>'+(status?'<p role="status">'+esc(status)+'</p>':'')+'</div>'}
+
+function editor(s,day){
+  const di=s.days.indexOf(day);
+  let h='<div class="ed"><label for="f-unit">כותרת עליונה</label><input id="f-unit" data-g="unit" value="'+esc(s.unit)+'">';
+  h+='<label for="f-date">תאריך היום</label><input id="f-date" type="date" data-d="date" value="'+esc(day.date)+'">';
+  h+='<label>פעילויות (התחלה · סיום · שם · הערה)</label>';
+  h+=(day.items||[]).map((it,i)=>'<div class="er"><input type="time" aria-label="שעת התחלה" id="s'+di+'-'+i+'" data-i="'+i+'" data-f="start" value="'+esc(it.start)+'"><input type="time" aria-label="שעת סיום" id="e'+di+'-'+i+'" data-i="'+i+'" data-f="end" value="'+esc(it.end)+'"><input class="ttl" aria-label="שם הפעילות" id="t'+di+'-'+i+'" data-i="'+i+'" data-f="title" value="'+esc(it.title)+'" placeholder="שם הפעילות"><button class="x" data-act="del" data-i="'+i+'" aria-label="מחק שורה">×</button><input class="n" aria-label="הערה" id="n'+di+'-'+i+'" data-i="'+i+'" data-f="note" value="'+esc(it.note)+'" placeholder="הערה (לא חובה)"></div>').join('');
+  h+='<div class="acts"><button class="btn" data-act="add">+ הוסף פעילות</button></div>';
+  h+='<label for="f-msg">מסר לסוף היום</label><textarea id="f-msg" data-d="message">'+esc(day.message)+'</textarea>';
+  h+='<label for="f-rem">תזכורת</label><input id="f-rem" data-d="reminder" value="'+esc(day.reminder)+'">';
+  h+='<div class="acts"><button class="btn" data-act="addday">+ יום חדש ריק</button><button class="btn" data-act="dup">שכפל את היום הזה למחר</button><button class="btn d" data-act="delday">'+(delArm?'בטוח? לחץ שוב למחיקה':'מחק את היום הזה')+'</button></div></div>';
+  return h}
+
+function controls(){
+  if(editing)return '<div class="bar"><span class="st" role="status">'+esc(status||'מצב עריכה – השינויים יופיעו אצל כולם אחרי שמירה')+'</span><button class="btn" data-act="cancel"'+(saving?' disabled':'')+'>ביטול</button><button class="btn p" data-act="save"'+(saving?' disabled':'')+'>'+(saving?'שומר…':'שמירה ופרסום')+'</button></div>';
+  if(token&&DATA)return (status?'<div class="bar"><span class="st" role="status">'+esc(status)+'</span></div>':'')+'<button class="fab" data-act="edit">עריכה</button>';
+  return ''}
+
+function nextDate(iso){const d=parseD(iso||todayISO());d.setDate(d.getDate()+1);let n=isoOf(d);while(draft.days.some(x=>x.date===n)){d.setDate(d.getDate()+1);n=isoOf(d)}return n}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.day){sel=b.dataset.day;delArm=false;render();return}
+  const a=b.dataset.act,day=editing?curDay():null;
+  if(a!=='delday')delArm=false;
+  if(a==='login'){login=true;status='';render();const t=document.getElementById('tok');t&&t.focus()}
+  else if(a==='cancellogin'){login=false;status='';render()}
+  else if(a==='savetok'){const v=(document.getElementById('tok').value||'').trim();if(!v){status='לא הוזן מפתח';render();return}checkToken(v)}
+  else if(a==='logout'){token='';lsSet('luz-token',null);editing=false;draft=null;status='';render()}
+  else if(a==='edit'){draft=clone(DATA);base=JSON.stringify(DATA);editing=true;status='';render()}
+  else if(a==='cancel'){editing=false;draft=null;status='';if(!DATA.days.some(d=>d.date===sel))sel=pickDay();render();load()}
+  else if(a==='add'){day.items.push({start:'',end:'',title:'',note:''});render();const i=day.items.length-1,el=document.getElementById('s'+draft.days.indexOf(day)+'-'+i);el&&el.focus()}
+  else if(a==='del'){day.items.splice(+b.dataset.i,1);render()}
+  else if(a==='addday'){const n=nextDate(draft.days.length?draft.days[draft.days.length-1].date:null);draft.days.push({date:n,items:[],message:'',reminder:''});draft.days.sort((x,y)=>x.date<y.date?-1:1);sel=n;render()}
+  else if(a==='dup'){const n=nextDate(day.date),c=clone(day);c.date=n;draft.days.push(c);draft.days.sort((x,y)=>x.date<y.date?-1:1);sel=n;render()}
+  else if(a==='delday'){if(!delArm){delArm=true;render();return}delArm=false;draft.days.splice(draft.days.indexOf(day),1);sel=draft.days[0]?draft.days[0].date:'';render()}
+  else if(a==='save')save();
+});
+app.addEventListener('input',e=>{
+  if(!editing)return;const t=e.target,day=curDay();
+  if(t.dataset.g==='unit')draft.unit=t.value;
+  else if(t.dataset.f&&day)day.items[+t.dataset.i][t.dataset.f]=t.value;
+  else if(t.dataset.d&&day&&t.dataset.d!=='date')day[t.dataset.d]=t.value;
+});
+app.addEventListener('change',e=>{
+  const t=e.target;if(!editing||t.dataset.d!=='date'||!t.value)return;const day=curDay();
+  if(draft.days.some(d=>d!==day&&d.date===t.value)){status='כבר יש יום בתאריך הזה';t.value=day.date;render();return}
+  day.date=t.value;sel=t.value;draft.days.sort((x,y)=>x.date<y.date?-1:1);render()});
+
+const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)};
+const b64d=s=>{const x=atob(String(s).replace(/\s/g,''));const b=new Uint8Array(x.length);for(let i=0;i<x.length;i++)b[i]=x.charCodeAt(i);return new TextDecoder().decode(b)};
+const hdr=t=>({Authorization:'Bearer '+t,Accept:'application/vnd.github+json'});
+
+async function checkToken(v){
+  status='בודק…';render();
+  try{const r=await fetch(API+'?ref='+REPO.branch+'&t='+Date.now(),{headers:hdr(v),cache:'no-store'});
+    if(r.status===401){status='המפתח לא תקין';render();return}
+    if(!r.ok){status='אין למפתח הזה גישה לריפו '+REPO.repo;render();return}
+    token=v;lsSet('luz-token',v);login=false;status='';render();
+  }catch(e){status='אין חיבור לאינטרנט';render()}
+}
+
+async function save(){
+  if(saving)return;
+  const d=clone(draft);d.days=d.days.filter(x=>x.date);d.days.forEach(x=>{x.items=sortItems((x.items||[]).filter(i=>(i.title||'').trim()||i.start))});
+  d.updated=new Date().toISOString();
+  saving=true;status='שומר…';render();
+  try{
+    const g=await fetch(API+'?ref='+REPO.branch+'&t='+Date.now(),{headers:hdr(token),cache:'no-store'});
+    if(g.status===401)throw{m:'המפתח לא תקין או שפג תוקפו. התנתקו והתחברו מחדש.'};
+    if(!g.ok)throw{m:'לא הצלחתי לקרוא את הלו״ז מ־GitHub ('+g.status+')'};
+    const cur=await g.json();
+    let remote='';try{remote=JSON.stringify(norm(JSON.parse(b64d(cur.content))))}catch(_){}
+    const mine=JSON.parse(base);delete mine.updated;
+    const rem=remote?JSON.parse(remote):null;if(rem)delete rem.updated;
+    if(rem&&JSON.stringify(rem)!==JSON.stringify(mine)&&(!pend||remote!==pend.json))throw{m:'מישהו אחר עדכן את הלו״ז בזמן שערכת. בטל, חכה רגע ופתח עריכה מחדש.'};
+    const body={message:'עדכון לו״ז '+new Date().toLocaleString('he-IL'),content:b64e(JSON.stringify(d,null,1)+'\n'),sha:cur.sha,branch:REPO.branch};
+    const p=await fetch(API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hdr(token)),body:JSON.stringify(body)});
+    if(p.status===409||p.status===422)throw{m:'מישהו אחר שמר בדיוק עכשיו. בטל ופתח עריכה מחדש.'};
+    if(p.status===401||p.status===403||p.status===404)throw{m:'למפתח אין הרשאת כתיבה לריפו'};
+    if(!p.ok)throw{m:'השמירה נכשלה ('+p.status+')'};
+    const nd=norm(d);DATA=nd;pend={json:JSON.stringify(nd),until:Date.now()+5*60000};lsSet('luz-data',pend.json);
+    editing=false;draft=null;saving=false;status='נשמר ✓ יתעדכן אצל כולם תוך דקה־שתיים';render();
+    setTimeout(()=>{if(!editing&&/^נשמר/.test(status)){status='';render()}},8000);
+  }catch(err){saving=false;status=(err&&err.m)||'אין חיבור לאינטרנט, השמירה לא בוצעה';render()}
+}
+
+load(true);
+setInterval(()=>{if(!editing&&DATA&&sel===todayISO())render()},30000);
+setInterval(()=>load(),60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+window.addEventListener('online',()=>load());
+
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloading=false;
+  navigator.serviceWorker.register('sw.js').then(reg=>{setInterval(()=>reg.update().catch(()=>{}),15*60000)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading||editing)return;reloading=true;location.reload()});
+}
+}</script>
+</body></html>
