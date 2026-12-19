@@ -113,7 +113,7 @@ const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayISO=()=>isoOf(new Date());
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const lab=s=>{const d=parseD(s);if(isNaN(d))return{wd:'יום',short:''};return{wd:'יום '+DAYS[d.getDay()],short:pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)}};
-const isMuster=it=>/^\s*התייצבות/.test(it.title||'');
+const isMuster=it=>/^\s*(התייצבות|ח[׳']\s|יושבים|הליכה|מעבר|התרעננות)/.test(it.title||'');
 const isStaff=it=>/סגל/.test(it.title||'');
 const sortItems=a=>a.sort((x,y)=>(toMin(x.start)??9999)-(toMin(y.start)??9999));
 const clone=o=>JSON.parse(JSON.stringify(o));
