@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* עיצוב בסגנון "זירת גדודים": לבן נקי, כרטיסים אפורים רכים, כתום כאקסנט, Hero עם תמונות מתחלפות */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#6b6b6b,#a3a3a3);--soft:light-dark(#f3f3f3,#202020);--line:light-dark(#e6e6e6,#2c2c2c);--acc:light-dark(#e8511a,#ff6a33);--accb:light-dark(#fff1eb,#3a1d12)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#6b6b6b,#a3a3a3);--soft:light-dark(#f3f3f3,#202020);--line:light-dark(#e6e6e6,#2c2c2c);--acc:light-dark(#e8511a,#ff6a33);--accb:light-dark(#fff1eb,#3a1d12);--pray:light-dark(#fff7d1,#33290a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,Arial,sans-serif;overflow-x:clip}
@@ -66,6 +66,9 @@ ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
 .no{margin:2px 0 0;color:var(--mute);font-size:15px}
 .tag{font-style:normal;display:inline-block;font-size:12px;font-weight:500;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:0 8px;margin-inline-start:8px;vertical-align:2px;background:var(--bg)}
 .row.m{background:transparent;padding:2px 16px}.row.m .t b{font-size:15px;font-weight:700;color:var(--mute)}.row.m .ti{font-size:15px;font-weight:500;color:var(--mute)}
+.row.pr{background:var(--pray);border-color:transparent;padding:6px 14px;margin-inline-start:24px}
+.row.pr .t b{font-size:15px;font-weight:700}.row.pr .t span{font-size:12px}.row.pr .ti{font-size:14px;font-weight:500}.row.pr .no{font-size:13px}
+.tag.pt{background:#f5c518;border-color:#f5c518;color:#111;font-weight:700}
 .row.now{background:var(--accb);border-color:var(--acc)}
 .row.now .ti::after{content:"עכשיו";font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:2px}
 .msg{margin:22px 0 0;background:var(--soft);border-radius:16px;padding:18px}
@@ -115,6 +118,7 @@ const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const lab=s=>{const d=parseD(s);if(isNaN(d))return{wd:'יום',short:''};return{wd:'יום '+DAYS[d.getDay()],short:pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)}};
 const isMuster=it=>/^\s*(התייצבות|ח[׳']\s|יושבים|הליכה|מעבר|התרעננות)/.test(it.title||'');
 const isStaff=it=>/סגל/.test(it.title||'');
+const isPray=it=>!!it.pray||/(מנחה|ערבית|שחרית|תפיל|מתפללים|שקיעה|צאת הצום|הנץ)/.test(it.title||'');
 const sortItems=a=>a.sort((x,y)=>(toMin(x.start)??9999)-(toMin(y.start)??9999));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -154,8 +158,8 @@ async function load(first){
 
 function curIndex(items){
   const n=nowMin();let idx=-1;
-  items.forEach((it,i)=>{const s=toMin(it.start);if(s==null||isMuster(it)||isStaff(it))return;
-    let e=toMin(it.end);if(e==null){const nx=items.slice(i+1).find(x=>toMin(x.start)>s&&!isStaff(x));e=nx?toMin(nx.start):s+30}
+  items.forEach((it,i)=>{const s=toMin(it.start);if(s==null||isMuster(it)||isStaff(it)||isPray(it))return;
+    let e=toMin(it.end);if(e==null){const nx=items.slice(i+1).find(x=>toMin(x.start)>s&&!isStaff(x)&&!isPray(x));e=nx?toMin(nx.start):s+30}
     if(n>=s&&n<e)idx=i});
   return idx}
 
@@ -165,7 +169,7 @@ function strip(items,today,cur){
   const lo=Math.floor(Math.min(...st)/60)*60,hi=Math.ceil(Math.max(...st,...en)/60)*60,span=Math.max(hi-lo,60);
   const pos=m=>((m-lo)/span*100).toFixed(2)+'%';
   let h='';
-  items.forEach((it,i)=>{const s=toMin(it.start),e=toMin(it.end);if(s==null||e==null||e<=s)return;
+  items.forEach((it,i)=>{const s=toMin(it.start),e=toMin(it.end);if(s==null||e==null||e<=s||isPray(it))return;
     h+='<div class="blk'+(isStaff(it)?' s':'')+(i===cur?' cur':'')+'" style="right:'+pos(s)+';width:'+((e-s)/span*100).toFixed(2)+'%"></div>'});
   const step=span>600?180:120;
   for(let m=Math.ceil(lo/step)*step+(lo%step?0:step);m<hi;m+=step)h+='<span class="tick" style="right:'+pos(m)+'">'+fmtM(m)+'</span>';
@@ -174,10 +178,10 @@ function strip(items,today,cur){
 
 const dur=d=>{if(d<60)return d+' דק׳';const h=Math.floor(d/60),m=d%60;return (h===1?'שעה':h===2?'שעתיים':h+' שעות')+(m?' ו־'+m+' דק׳':'')};
 function nextCard(day,cur){
-  const n=nowMin(),all=(day.items||[]).filter(i=>!isStaff(i)&&toMin(i.start)!=null);
+  const n=nowMin(),all=(day.items||[]).filter(i=>!isStaff(i)&&!isPray(i)&&toMin(i.start)!=null);
   let nx=all.find(i=>toMin(i.start)>n),lbl='הבא בתור',when='';
   if(nx){when='בעוד '+dur(toMin(nx.start)-n)}
-  else{const d=parseD(day.date);d.setDate(d.getDate()+1);const nd=DATA.days.find(x=>x.date===isoOf(d));nx=nd&&(nd.items||[]).find(i=>!isStaff(i)&&toMin(i.start)!=null);
+  else{const d=parseD(day.date);d.setDate(d.getDate()+1);const nd=DATA.days.find(x=>x.date===isoOf(d));nx=nd&&(nd.items||[]).find(i=>!isStaff(i)&&!isPray(i)&&toMin(i.start)!=null);
     if(!nx)return '<div class="next"><p class="nl">סיימנו להיום</p><p class="nt">לילה טוב</p></div>';lbl='מחר בבוקר'}
   const c=cur>=0?(day.items||[])[cur]:null;
   return '<div class="next" role="status"><p class="nl">'+lbl+'</p><p class="nt">'+esc(nx.title)+'</p><p class="nw"><b>'+esc(nx.start)+'</b>'+esc(when)+'</p>'+(nx.note?'<p class="nn">'+esc(nx.note)+'</p>':'')+(c&&c!==nx?'<p class="nc">עכשיו: '+esc(c.title)+(c.end?' (עד '+esc(c.end)+')':'')+'</p>':'')+'</div>'}
@@ -207,7 +211,7 @@ function render(){
 
 function view(day,cur){
   const items=day.items||[];
-  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isMuster(it)?' m':'')+(i===cur?' now':'')+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
+  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
   if(day.message)h+='<section class="msg"><p>'+esc(day.message)+'</p><p class="sig">המ״פ</p></section>';
   if(day.reminder)h+='<p class="rem"><small>תזכורת</small>'+esc(day.reminder)+'</p>';
   return h}
