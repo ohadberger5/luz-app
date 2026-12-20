@@ -42,7 +42,7 @@ h1{margin:2px 0 0;font-size:clamp(32px,7vw,50px);line-height:1.1;font-weight:800
 .upd{margin:0 0 6px;font-size:13px;color:#cfcfcf}
 .off{display:inline-block;background:#ff6a33;color:#fff;border-radius:999px;padding:0 8px;margin-inline-start:6px;font-weight:700}
 .next{margin-top:14px;background:linear-gradient(135deg,#ff6a33,#e8511a);color:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:2px;box-shadow:0 10px 28px rgba(232,81,26,.4)}
-.next p{margin:0}.next .nl{font-size:13px;font-weight:800;color:#fff;opacity:.9}
+.next span{display:block}.next{width:100%;text-align:start;font:inherit;cursor:pointer;min-height:0}.next .nl{font-size:13px;font-weight:800;color:#fff;opacity:.9}
 .next .nt{font-size:clamp(22px,6vw,28px);font-weight:800;line-height:1.2}
 .next .nw{font-size:16px;font-variant-numeric:tabular-nums;color:#fff}.next .nw b{font-size:22px;font-weight:800;margin-inline-end:6px}
 .next .nn{font-size:14px;color:rgba(255,255,255,.9)}.next .nc{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35);font-size:14px;color:rgba(255,255,255,.92)}
@@ -69,6 +69,12 @@ ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
 .row.pr{background:var(--pray);border-color:transparent;padding:6px 14px;margin-inline-start:24px}
 .row.pr .t b{font-size:15px;font-weight:700}.row.pr .t span{font-size:12px}.row.pr .ti{font-size:14px;font-weight:500}.row.pr .no{font-size:13px}
 .tag.pt{background:#f5c518;border-color:#f5c518;color:#111;font-weight:700}
+.next .nj{margin-top:8px;font-size:13px;font-weight:700;opacity:.9}
+.row.past{opacity:.45}
+.row.nx{border-color:var(--acc);border-style:dashed}.row.m.nx,.row.pr.nx{border-width:1px}
+.row.nx .ti::after{content:"הבא";font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 8px;margin-inline-start:8px;vertical-align:2px}
+.row.m.now{background:var(--accb);border-color:var(--acc);padding:6px 14px}
+@keyframes fl{0%{box-shadow:0 0 0 0 rgba(232,81,26,.6)}100%{box-shadow:0 0 0 14px rgba(232,81,26,0)}}.row.flash{animation:fl 1s 2}
 .row.now{background:var(--accb);border-color:var(--acc)}
 .row.now .ti::after{content:"עכשיו";font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:1px 9px;margin-inline-start:8px;vertical-align:2px}
 .msg{margin:22px 0 0;background:var(--soft);border-radius:16px;padding:18px}
@@ -156,12 +162,13 @@ async function load(first){
   }
 }
 
+const elig=it=>toMin(it.start)!=null&&!isStaff(it)&&!isPray(it);
+function endOf(items,i){const it=items[i],s=toMin(it.start);let e=toMin(it.end);if(e==null){const nx=items.slice(i+1).find(x=>elig(x)&&toMin(x.start)>s);e=nx?toMin(nx.start):s+30}return e}
 function curIndex(items){
-  const n=nowMin();let idx=-1;
-  items.forEach((it,i)=>{const s=toMin(it.start);if(s==null||isMuster(it)||isStaff(it)||isPray(it))return;
-    let e=toMin(it.end);if(e==null){const nx=items.slice(i+1).find(x=>toMin(x.start)>s&&!isStaff(x)&&!isPray(x));e=nx?toMin(nx.start):s+30}
-    if(n>=s&&n<e)idx=i});
-  return idx}
+  const n=nowMin();let idx=-1,mus=-1;
+  items.forEach((it,i)=>{if(!elig(it))return;const s=toMin(it.start),e=endOf(items,i);if(n>=s&&n<e){if(isMuster(it))mus=i;else idx=i}});
+  return idx>=0?idx:mus}
+function nextIndex(items){const n=nowMin();return items.findIndex(it=>elig(it)&&toMin(it.start)>n)}
 
 function strip(items,today,cur){
   const st=items.map(i=>toMin(i.start)).filter(v=>v!=null);if(!st.length)return'';
@@ -182,9 +189,9 @@ function nextCard(day,cur){
   let nx=all.find(i=>toMin(i.start)>n),lbl='הבא בתור',when='';
   if(nx){when='בעוד '+dur(toMin(nx.start)-n)}
   else{const d=parseD(day.date);d.setDate(d.getDate()+1);const nd=DATA.days.find(x=>x.date===isoOf(d));nx=nd&&(nd.items||[]).find(i=>!isStaff(i)&&!isPray(i)&&toMin(i.start)!=null);
-    if(!nx)return '<div class="next"><p class="nl">סיימנו להיום</p><p class="nt">לילה טוב</p></div>';lbl='מחר בבוקר'}
+    if(!nx)return '<div class="next"><span class="nl">סיימנו להיום</span><span class="nt">לילה טוב</span></div>';lbl='מחר בבוקר'}
   const c=cur>=0?(day.items||[])[cur]:null;
-  return '<div class="next" role="status"><p class="nl">'+lbl+'</p><p class="nt">'+esc(nx.title)+'</p><p class="nw"><b>'+esc(nx.start)+'</b>'+esc(when)+'</p>'+(nx.note?'<p class="nn">'+esc(nx.note)+'</p>':'')+(c&&c!==nx?'<p class="nc">עכשיו: '+esc(c.title)+(c.end?' (עד '+esc(c.end)+')':'')+'</p>':'')+'</div>'}
+  return '<button class="next" data-act="jump" aria-label="מעבר למיקום הנוכחי בלו״ז"><span class="nl">'+lbl+'</span><span class="nt">'+esc(nx.title)+'</span><span class="nw"><b>'+esc(nx.start)+'</b>'+esc(when)+'</span>'+(nx.note?'<span class="nn">'+esc(nx.note)+'</span>':'')+(c&&c!==nx?'<span class="nc">עכשיו: '+esc(c.title)+(c.end?' (עד '+esc(c.end)+')':'')+'</span>':'')+'<span class="nj">לחיצה – מעבר למה שקורה עכשיו בלו״ז ↓</span></button>'}
 
 function updLine(s){
   let t='';if(s.updated){const d=new Date(s.updated);if(!isNaN(d))t='עודכן '+(isoOf(d)===todayISO()?'היום':'ב־'+pad(d.getDate())+'.'+pad(d.getMonth()+1))+' ב־'+pad(d.getHours())+':'+pad(d.getMinutes())}
@@ -210,8 +217,8 @@ function render(){
 }
 
 function view(day,cur){
-  const items=day.items||[];
-  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
+  const items=day.items||[],live=day.date===todayISO()&&!editing,nxi=live?nextIndex(items):-1;
+  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+(i===nxi?' nx':'')+(live&&i!==cur&&elig(it)&&endOf(items,i)<=nowMin()?' past':'')+'" id="r'+i+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
   if(day.message)h+='<section class="msg"><p>'+esc(day.message)+'</p><p class="sig">המ״פ</p></section>';
   if(day.reminder)h+='<p class="rem"><small>תזכורת</small>'+esc(day.reminder)+'</p>';
   return h}
@@ -246,6 +253,7 @@ app.addEventListener('click',e=>{
   if(b.dataset.day){sel=b.dataset.day;delArm=false;render();return}
   const a=b.dataset.act,day=editing?curDay():null;
   if(a!=='delday')delArm=false;
+  if(a==='jump'){const r=app.querySelector('.row.now')||app.querySelector('.row.nx');if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}return}
   if(a==='login'){login=true;status='';render();const t=document.getElementById('tok');t&&t.focus()}
   else if(a==='cancellogin'){login=false;status='';render()}
   else if(a==='savetok'){const v=(document.getElementById('tok').value||'').trim();if(!v){status='לא הוזן מפתח';render();return}checkToken(v)}
