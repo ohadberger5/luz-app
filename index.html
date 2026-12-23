@@ -100,13 +100,17 @@ ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
 .er input[type=time]{direction:ltr;padding:9px 4px}
 .er .n{grid-column:1 / -1}
 .er .x{color:var(--acc);font-size:22px}
+.er .cc{grid-column:1 / -1;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.er .cc label{display:flex;align-items:center;gap:6px;margin:0}
+.ed .er .cc input[type=color]{width:44px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:none}
+.ed .er .cc input[type=range]{width:140px;padding:0;border:0;accent-color:var(--acc)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .staff{display:block;margin:30px auto 0;font-size:14px;color:var(--mute);text-decoration:underline}
 .panel{margin-top:18px;background:var(--soft);border-radius:16px;padding:16px}
 .panel h2{margin:0 0 6px;font-size:20px}
 .panel p{margin:0 0 10px;font-size:15px;color:var(--mute)}
 .panel input{direction:ltr}
-@media(max-width:600px){.nav b{display:none}.nav{gap:2px;padding-inline:8px}.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.row{grid-template-columns:62px 1fr;padding:11px 12px}.t b{font-size:20px}}
+@media(max-width:600px){.nav b{display:none}.nav{gap:2px;padding-inline:8px}.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.er .cc{grid-row:4}.row{grid-template-columns:62px 1fr;padding:11px 12px}.t b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><section class="hero sm"><div class="wrap"><div class="brand"><img src="logo-corps.png" alt="סמל חיל הטכנולוגיה והאחזקה" width="48" height="52"><img src="logo-owl.png" alt="סמל קק״צ טכנולוגיה ואחזקה" width="43" height="52"><p class="unit">קורס השלמה לקצונה</p></div><h1>לו״ז</h1><p class="date">טוען…</p></div></section></div>
@@ -127,6 +131,8 @@ const isStaff=it=>/סגל/.test(it.title||'');
 const isPray=it=>!!it.pray||/(מנחה|ערבית|שחרית|תפיל|מתפללים|שקיעה|צאת הצום|הנץ)/.test(it.title||'');
 const sortItems=a=>a.sort((x,y)=>(toMin(x.start)??9999)-(toMin(y.start)??9999));
 const clone=o=>JSON.parse(JSON.stringify(o));
+const rgba=(hex,a)=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return'';const n=parseInt(m[1],16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+((a??40)/100)+')'};
+const bgStyle=it=>it.color?' style="background:'+rgba(it.color,it.alpha)+'"':'';
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 
@@ -218,7 +224,7 @@ function render(){
 
 function view(day,cur){
   const items=day.items||[],live=day.date===todayISO()&&!editing,nxi=live?nextIndex(items):-1;
-  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+(i===nxi?' nx':'')+(live&&i!==cur&&elig(it)&&endOf(items,i)<=nowMin()?' past':'')+'" id="r'+i+'"><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
+  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+(i===nxi?' nx':'')+(live&&i!==cur&&elig(it)&&endOf(items,i)<=nowMin()?' past':'')+'" id="r'+i+'"'+bgStyle(it)+'><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
   if(day.message)h+='<section class="msg"><p>'+esc(day.message)+'</p><p class="sig">המ״פ</p></section>';
   if(day.reminder)h+='<p class="rem"><small>תזכורת</small>'+esc(day.reminder)+'</p>';
   return h}
@@ -234,7 +240,7 @@ function editor(s,day){
   let h='<div class="ed"><label for="f-unit">כותרת עליונה</label><input id="f-unit" data-g="unit" value="'+esc(s.unit)+'">';
   h+='<label for="f-date">תאריך היום</label><input id="f-date" type="date" data-d="date" value="'+esc(day.date)+'">';
   h+='<label>פעילויות (התחלה · סיום · שם · הערה)</label>';
-  h+=(day.items||[]).map((it,i)=>'<div class="er"><input type="time" aria-label="שעת התחלה" id="s'+di+'-'+i+'" data-i="'+i+'" data-f="start" value="'+esc(it.start)+'"><input type="time" aria-label="שעת סיום" id="e'+di+'-'+i+'" data-i="'+i+'" data-f="end" value="'+esc(it.end)+'"><input class="ttl" aria-label="שם הפעילות" id="t'+di+'-'+i+'" data-i="'+i+'" data-f="title" value="'+esc(it.title)+'" placeholder="שם הפעילות"><button class="x" data-act="del" data-i="'+i+'" aria-label="מחק שורה">×</button><input class="n" aria-label="הערה" id="n'+di+'-'+i+'" data-i="'+i+'" data-f="note" value="'+esc(it.note)+'" placeholder="הערה (לא חובה)"></div>').join('');
+  h+=(day.items||[]).map((it,i)=>'<div class="er"'+bgStyle(it)+'><input type="time" aria-label="שעת התחלה" id="s'+di+'-'+i+'" data-i="'+i+'" data-f="start" value="'+esc(it.start)+'"><input type="time" aria-label="שעת סיום" id="e'+di+'-'+i+'" data-i="'+i+'" data-f="end" value="'+esc(it.end)+'"><input class="ttl" aria-label="שם הפעילות" id="t'+di+'-'+i+'" data-i="'+i+'" data-f="title" value="'+esc(it.title)+'" placeholder="שם הפעילות"><button class="x" data-act="del" data-i="'+i+'" aria-label="מחק שורה">×</button><input class="n" aria-label="הערה" id="n'+di+'-'+i+'" data-i="'+i+'" data-f="note" value="'+esc(it.note)+'" placeholder="הערה (לא חובה)"><div class="cc"><label>צבע <input type="color" aria-label="צבע משבצת" data-i="'+i+'" data-f="color" value="'+esc(it.color||'#ff6a33')+'"></label><label>שקיפות <input type="range" min="5" max="100" step="5" aria-label="שקיפות" data-i="'+i+'" data-f="alpha" value="'+esc(it.alpha??40)+'"></label><button class="btn" data-act="nocolor" data-i="'+i+'">ללא צבע</button></div></div>').join('');
   h+='<div class="acts"><button class="btn" data-act="add">+ הוסף פעילות</button></div>';
   h+='<label for="f-msg">מסר לסוף היום</label><textarea id="f-msg" data-d="message">'+esc(day.message)+'</textarea>';
   h+='<label for="f-rem">תזכורת</label><input id="f-rem" data-d="reminder" value="'+esc(day.reminder)+'">';
@@ -261,6 +267,7 @@ app.addEventListener('click',e=>{
   else if(a==='edit'){draft=clone(DATA);base=JSON.stringify(DATA);editing=true;status='';render()}
   else if(a==='cancel'){editing=false;draft=null;status='';if(!DATA.days.some(d=>d.date===sel))sel=pickDay();render();load()}
   else if(a==='add'){day.items.push({start:'',end:'',title:'',note:''});render();const i=day.items.length-1,el=document.getElementById('s'+draft.days.indexOf(day)+'-'+i);el&&el.focus()}
+  else if(a==='nocolor'){const it=day.items[+b.dataset.i];delete it.color;delete it.alpha;render()}
   else if(a==='del'){day.items.splice(+b.dataset.i,1);render()}
   else if(a==='addday'){const n=nextDate(draft.days.length?draft.days[draft.days.length-1].date:null);draft.days.push({date:n,items:[],message:'',reminder:''});draft.days.sort((x,y)=>x.date<y.date?-1:1);sel=n;render()}
   else if(a==='dup'){const n=nextDate(day.date),c=clone(day);c.date=n;draft.days.push(c);draft.days.sort((x,y)=>x.date<y.date?-1:1);sel=n;render()}
@@ -270,7 +277,8 @@ app.addEventListener('click',e=>{
 app.addEventListener('input',e=>{
   if(!editing)return;const t=e.target,day=curDay();
   if(t.dataset.g==='unit')draft.unit=t.value;
-  else if(t.dataset.f&&day)day.items[+t.dataset.i][t.dataset.f]=t.value;
+  else if(t.dataset.f&&day){const it=day.items[+t.dataset.i],f=t.dataset.f;it[f]=f==='alpha'?+t.value:t.value;
+    if(f==='color'||f==='alpha'){if(f==='alpha'&&!it.color)it.color='#ff6a33';const er=t.closest('.er');if(er)er.style.background=rgba(it.color,it.alpha)}}
   else if(t.dataset.d&&day&&t.dataset.d!=='date')day[t.dataset.d]=t.value;
 });
 app.addEventListener('change',e=>{
