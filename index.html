@@ -58,7 +58,8 @@ h1{margin:2px 0 0;font-size:clamp(32px,7vw,50px);line-height:1.1;font-weight:800
 .nav b{display:flex;align-items:center;gap:6px}.nav b img{height:24px;width:auto}
 /* רשימה */
 ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
-.row{display:grid;grid-template-columns:72px 1fr;gap:12px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px 14px}
+.row{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:12px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px 14px}
+.row .d{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;direction:rtl}.row .d:empty{display:none}
 .t{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;text-align:right}
 .t b{display:block;font-size:22px;font-weight:800;line-height:1.15}
 .t span{font-size:13px;color:var(--mute)}
@@ -110,7 +111,7 @@ ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
 .panel h2{margin:0 0 6px;font-size:20px}
 .panel p{margin:0 0 10px;font-size:15px;color:var(--mute)}
 .panel input{direction:ltr}
-@media(max-width:600px){.nav b{display:none}.nav{gap:2px;padding-inline:8px}.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.er .cc{grid-row:4}.row{grid-template-columns:62px 1fr;padding:11px 12px}.t b{font-size:20px}}
+@media(max-width:600px){.nav b{display:none}.nav{gap:2px;padding-inline:8px}.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.er .cc{grid-row:4}.row{grid-template-columns:62px 1fr auto;padding:11px 12px}.t b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><section class="hero sm"><div class="wrap"><div class="brand"><img src="logo-corps.png" alt="סמל חיל הטכנולוגיה והאחזקה" width="48" height="52"><img src="logo-owl.png" alt="סמל קק״צ טכנולוגיה ואחזקה" width="43" height="52"><p class="unit">קורס השלמה לקצונה</p></div><h1>לו״ז</h1><p class="date">טוען…</p></div></section></div>
@@ -222,9 +223,11 @@ function render(){
   const y=window.scrollY;app.innerHTML=h;window.scrollTo(0,y);
 }
 
+const durS=d=>d<60?d+' דק׳':Math.floor(d/60)+':'+pad(d%60)+' ש׳';
+const durCell=it=>{const a=toMin(it.start),b=toMin(it.end);return (a!=null&&b!=null&&b>a)?'<div class="d">'+esc(durS(b-a))+'</div>':'<div class="d"></div>'};
 function view(day,cur){
   const items=day.items||[],live=day.date===todayISO()&&!editing,nxi=live?nextIndex(items):-1;
-  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+(i===nxi?' nx':'')+(live&&i!==cur&&elig(it)&&endOf(items,i)<=nowMin()?' past':'')+'" id="r'+i+'"'+bgStyle(it)+'><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div></li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
+  let h=items.length?'<ol>'+items.map((it,i)=>'<li class="row'+(isPray(it)?' pr':isMuster(it)?' m':'')+(i===cur?' now':'')+(i===nxi?' nx':'')+(live&&i!==cur&&elig(it)&&endOf(items,i)<=nowMin()?' past':'')+'" id="r'+i+'"'+bgStyle(it)+'><div class="t"><b>'+esc(it.start)+'</b>'+(it.end?'<span>עד '+esc(it.end)+'</span>':'')+'</div><div class="c"><p class="ti">'+esc(it.title)+(isPray(it)?'<em class="tag pt">למתפללים</em>':isStaff(it)?'<em class="tag">סגל</em>':'')+'</p>'+(it.note?'<p class="no">'+esc(it.note)+'</p>':'')+'</div>'+durCell(it)+'</li>').join('')+'</ol>':'<p class="empty">אין פעילויות ליום הזה עדיין.</p>';
   if(day.message)h+='<section class="msg"><p>'+esc(day.message)+'</p><p class="sig">המ״פ</p></section>';
   if(day.reminder)h+='<p class="rem"><small>תזכורת</small>'+esc(day.reminder)+'</p>';
   return h}
