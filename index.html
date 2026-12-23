@@ -114,6 +114,20 @@ ol{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
 .panel p{margin:0 0 10px;font-size:15px;color:var(--mute)}
 .panel input{direction:ltr}
 @media(max-width:600px){.nav b{display:none}.nav{gap:2px;padding-inline:8px}.er{grid-template-columns:1fr 1fr 44px}.er .ttl{grid-column:1 / -1;grid-row:2}.er .n{grid-row:3}.er .cc{grid-row:4}.row .dc{flex-direction:column;align-items:flex-end;gap:4px}.row{grid-template-columns:62px 1fr auto;padding:11px 12px}.t b{font-size:20px}}
+/* compact list, big "now" */
+ol{gap:6px}
+.row{padding:8px 12px;border-radius:12px}
+.row .t b{font-size:18px}.row .t span{font-size:12px}
+.row .ti{font-size:15px;line-height:1.3}.row .ti .ni,.row .no{font-size:13px}
+.row.m{padding:2px 14px}.row.m .t b{font-size:14px}.row.m .ti{font-size:14px}
+.row.pr{padding:4px 12px}
+.row.now{padding:18px 16px;border-width:3px;border-radius:16px;box-shadow:0 8px 24px rgba(232,81,26,.25);margin-block:6px}
+.row.now .t b{font-size:30px}.row.now .t span{font-size:14px}
+.row.now .ti{font-size:22px;font-weight:800}.row.now .no{font-size:15px}
+.row.now .rm{font-size:15px;padding:4px 12px}
+.row.now{grid-template-columns:96px 1fr auto}
+.row.past{opacity:.4}
+@media(max-width:600px){.row{grid-template-columns:54px 1fr auto}.row .t b{font-size:16px}.row.now{grid-template-columns:80px 1fr}.row.now .t b{font-size:26px}.row.now .ti{font-size:19px}.row.now .dc{grid-column:1 / -1;flex-direction:row;justify-content:flex-start;margin-top:6px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="app"><section class="hero sm"><div class="wrap"><div class="brand"><img src="logo-corps.png" alt="סמל חיל הטכנולוגיה והאחזקה" width="48" height="52"><img src="logo-owl.png" alt="סמל קק״צ טכנולוגיה ואחזקה" width="43" height="52"><p class="unit">קורס השלמה לקצונה</p></div><h1>לו״ז</h1><p class="date">טוען…</p></div></section></div>
